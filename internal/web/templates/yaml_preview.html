@@ -1,6 +1,9 @@
+{{if .Error}}
+<div class="form-error-box" role="alert">{{.Error}}</div>
+{{else if .Content}}
 <div>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-    <span class="field-hint" style="margin:0;">Output path: <code class="mono-code">{{.FilePath}}</code></span>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+    <span class="field-hint" style="margin:0;">After the next Apply: <code class="mono-code">{{.FilePath}}</code></span>
     <button
       type="button"
       onclick="copyToClipboard(document.getElementById('yaml-code-content').innerText, this)"
@@ -10,3 +13,6 @@
   </div>
   <pre id="yaml-code-content" class="code-block"><code>{{.Content}}</code></pre>
 </div>
+{{else}}
+<div class="field-hint">Traefik does not use a configuration file here. Its entry points are flags in the Compose YAML.</div>
+{{end}}

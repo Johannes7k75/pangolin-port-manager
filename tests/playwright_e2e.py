@@ -4,6 +4,14 @@ import sys
 from playwright.sync_api import sync_playwright, expect
 
 
+def apply_changes(page):
+    """Opens the review and confirms it."""
+    page.click("#apply-btn")
+    expect(page.locator("#changes-modal .change-file")).not_to_have_count(0)
+    page.click("#confirm-apply-btn")
+    expect(page.locator("#changes-modal")).to_have_class("modal-overlay hidden")
+
+
 def run_e2e(base_url: str, screenshot_dir: str = ""):
     chromium_bin = os.environ.get("CHROMIUM_BIN", "/usr/bin/chromium")
     with sync_playwright() as p:
@@ -91,8 +99,21 @@ def run_e2e(base_url: str, screenshot_dir: str = ""):
         expect(page.locator("#ports-container")).to_contain_text("Minecraft Java")
         expect(page.locator("#ports-container")).to_contain_text("mc-java-prod")
 
-        # 5. Click Apply changes -> verifies docker compose config succeeds without conflict
+        # The Traefik preview and the review show the new entry point; closing the review applies nothing
+        page.click("#btn-traefik-preview")
+        expect(page.locator("#yaml-modal-title")).to_have_text("Traefik static configuration")
+        expect(page.locator("#yaml-modal-content")).to_contain_text("tcp-25566")
+        page.click("#yaml-modal .modal-close")
         page.click("#apply-btn")
+        expect(page.locator("#changes-modal-content .diff-add").first).to_be_visible()
+        expect(page.locator("#changes-modal-content")).to_contain_text("25566:25566/tcp")
+        if screenshot_dir:
+            page.screenshot(path=os.path.join(screenshot_dir, "03b_review_changes.png"))
+        page.click("#changes-modal .modal-close")
+        expect(page.locator("#status-banner .status-title")).to_have_text("Unapplied changes")
+
+        # 5. Click Apply changes -> verifies docker compose config succeeds without conflict
+        apply_changes(page)
         expect(page.locator("#status-banner .status-title")).to_have_text("Synced")
 
         if screenshot_dir:
@@ -105,7 +126,7 @@ def run_e2e(base_url: str, screenshot_dir: str = ""):
         expect(page.locator("#apply-btn")).to_be_visible()
 
         # Apply the disabled state
-        page.click("#apply-btn")
+        apply_changes(page)
         expect(page.locator("#status-banner .status-title")).to_have_text("Synced")
 
         # Re-enable -> Verify immediate transition to "Unapplied changes" again
@@ -115,7 +136,7 @@ def run_e2e(base_url: str, screenshot_dir: str = ""):
         expect(page.locator("#apply-btn")).to_be_visible()
 
         # Apply again
-        page.click("#apply-btn")
+        apply_changes(page)
         expect(page.locator("#status-banner .status-title")).to_have_text("Synced")
 
         # 7. Delete rule -> Verify empty state and Unapplied changes banner

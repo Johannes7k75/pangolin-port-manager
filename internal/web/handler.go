@@ -34,6 +34,7 @@ type PageData struct {
 type YamlPreviewData struct {
 	FilePath string
 	Content  string
+	Error    string
 }
 
 type Server struct {
@@ -81,6 +82,8 @@ func (s *Server) Routes() http.Handler {
 	// HTMX Partial Endpoints
 	mux.HandleFunc("GET /partials/status-banner", s.handleStatusBannerPartial)
 	mux.HandleFunc("GET /partials/yaml-preview", s.handleYamlPreviewPartial)
+	mux.HandleFunc("GET /partials/traefik-preview", s.handleTraefikPreviewPartial)
+	mux.HandleFunc("GET /partials/changes", s.handleChangesPartial)
 
 	// Port API
 	mux.HandleFunc("GET /api/ports", s.handleListPortsJSON)
@@ -214,6 +217,31 @@ func (s *Server) handleYamlPreviewPartial(w http.ResponseWriter, r *http.Request
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := s.templates.ExecuteTemplate(w, "yaml_preview.html", data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+func (s *Server) handleTraefikPreviewPartial(w http.ResponseWriter, r *http.Request) {
+	s.cfg.ReloadTraefikBaseCommands()
+	var data YamlPreviewData
+	path, content, _, err := docker.PreviewStaticConfig(s.store.List(), s.cfg)
+	if err != nil {
+		data.Error = err.Error()
+	} else {
+		data.FilePath, data.Content = path, content
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := s.templates.ExecuteTemplate(w, "yaml_preview.html", data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// handleChangesPartial shows what Apply is about to do. It writes nothing.
+func (s *Server) handleChangesPartial(w http.ResponseWriter, r *http.Request) {
+	s.cfg.ReloadTraefikBaseCommands()
+	changes := docker.PreviewChanges(s.store.List(), s.cfg)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := s.templates.ExecuteTemplate(w, "changes.html", changes); err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }

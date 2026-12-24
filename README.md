@@ -9,9 +9,9 @@ A lightweight companion service for [Pangolin](https://github.com/fosrl/pangolin
 
 ![Dashboard with port mappings and a button that applies the pending changes](docs/images/dashboard.png)
 
-| Add a port | Preview the generated Compose file |
+| Add a port | Review the changes before applying them |
 |---|---|
-| ![Form for a new port mapping](docs/images/add-port.png) | ![Preview of docker-compose.ports.yml](docs/images/compose-preview.png) |
+| ![Form for a new port mapping](docs/images/add-port.png) | ![Changed lines in the Compose override and the Traefik configuration](docs/images/review-changes.png) |
 
 ---
 
@@ -36,6 +36,7 @@ Pangolin Port Manager automates this entire lifecycle:
 - **Embedded Web Dashboard**: Fast, lightweight UI built with Go templates, HTMX, and a clean dark theme matching Pangolin's native aesthetic.
 - **Full Port Lifecycle**: Create, edit, toggle, and delete port allocations with immediate live YAML preview.
 - **Drift Detection**: Highlights when the Compose override or managed static entry points differ from configured rules and provides a one-click apply action. Optional Traefik API verification checks runtime entry points after applying.
+- **Review Before Apply**: **Apply changes** first shows which lines change in the Compose override and in Traefik's static YAML. **Compose YAML** and **Traefik YAML** show the complete files as the next Apply writes them.
 - **Graceful Async Recreation**: Recreates containers in the background with auto-polling status banners, avoiding gateway timeout resets when applied through Traefik.
 - **Host Path Detection**: Automatically discovers the container's host project directory via Docker inspection to preserve relative bind mounts (e.g. `./config:/var/config`).
 - **RESTful API**: Clean JSON endpoints for external automation and scripts.
@@ -76,11 +77,13 @@ services:
       - "traefik.http.services.portmanager.loadbalancer.server.port=8080"
 ```
 
-Start the manager with `docker compose -f compose.yml up -d pangolin-port-manager`, add rules in the dashboard, then click **Apply changes**. Apply generates the files and recreates Gerbil and Traefik. For subsequent manual stack operations, include the generated override:
+Start the manager with `docker compose -f compose.yml up -d pangolin-port-manager`, add rules in the dashboard, then click **Apply changes**, check the changed lines and confirm with **Apply now**. Apply generates the files and recreates Gerbil and Traefik. For subsequent manual stack operations, include the generated override:
 
 ```bash
 docker compose -f compose.yml -f docker-compose.ports.yml up -d
 ```
+
+The dashboard has no login of its own, and it shows the complete Traefik configuration. Keep it behind Pangolin's login.
 
 Access the dashboard at `https://ports.yourdomain.com` (or `http://localhost:8080` locally).
 
@@ -172,7 +175,7 @@ Other tools can link to the add form with its fields filled in:
 http://<port-manager>/ports/add?name=Minecraft&port=25565&protocol=tcp&resource=mc-survival
 ```
 
-All parameters are optional; `protocol` is `tcp` (default) or `udp`. The address changes to `/` once the form is open. The link never saves or applies anything; you still click **Create** and **Apply**.
+All parameters are optional; `protocol` is `tcp` (default) or `udp`. The address changes to `/` once the form is open. The link never saves or applies anything; you still click **Create** and **Apply changes**.
 [pangolin-route](https://github.com/Johannes7k75/pangolin-route) prints such a link after `add --tcp` and `add --udp`.
 
 ---

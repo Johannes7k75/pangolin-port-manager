@@ -28,11 +28,10 @@
   <button
     id="apply-btn"
     type="button"
-    hx-post="/api/apply"
-    hx-target="#status-banner"
-    hx-indicator="#apply-spinner"
+    hx-get="/partials/changes"
+    hx-target="#changes-modal-content"
+    onclick="openPreview('changes-modal')"
     class="btn btn-danger">
-    <span id="apply-spinner" class="spinner htmx-indicator"></span>
     <span>Retry apply</span>
   </button>
 </div>
@@ -50,11 +49,10 @@
   <button
     id="apply-btn"
     type="button"
-    hx-post="/api/apply"
-    hx-target="#status-banner"
-    hx-indicator="#apply-spinner"
+    hx-get="/partials/changes"
+    hx-target="#changes-modal-content"
+    onclick="openPreview('changes-modal')"
     class="btn btn-warning">
-    <span id="apply-spinner" class="spinner htmx-indicator"></span>
     <span>Apply changes</span>
   </button>
 </div>

@@ -1,0 +1,16 @@
+<p class="changes-hint">Apply writes these files and restarts gerbil and traefik. All routes are interrupted for a moment.</p>
+{{range .}}
+<div class="change-file">
+  <code class="mono-code change-path">{{.Path}}</code>
+  {{if .Error}}
+  <div class="form-error-box" role="alert">{{.Error}}</div>
+  {{else if .Diff}}
+  <pre class="code-block diff">{{range .Diff}}{{if eq .Kind "add"}}<span class="diff-add">+ {{.Text}}</span>{{else if eq .Kind "del"}}<span class="diff-del">- {{.Text}}</span>{{else if eq .Kind "gap"}}<span class="diff-gap">…</span>{{else}}<span>  {{.Text}}</span>{{end}}{{end}}</pre>
+  {{if .Reformatted}}<div class="field-hint">Apply also changes the indentation of other lines.</div>{{end}}
+  {{else if .Reformatted}}
+  <div class="field-hint">Only blank lines or indentation change.</div>
+  {{else}}
+  <div class="field-hint">No changes.</div>
+  {{end}}
+</div>
+{{end}}

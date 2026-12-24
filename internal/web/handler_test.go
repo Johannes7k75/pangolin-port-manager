@@ -4,12 +4,14 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"pangolin-port-manager/internal/config"
 	"pangolin-port-manager/internal/docker"
+	"pangolin-port-manager/internal/models"
 	"pangolin-port-manager/internal/storage"
 )
 
@@ -242,5 +244,39 @@ func TestServer_DuplicatePortRejection_HTMXAndREST(t *testing.T) {
 	}
 	if !strings.Contains(rec3.Body.String(), "form-error-box") || !strings.Contains(rec3.Body.String(), "25565/tcp") {
 		t.Errorf("Expected visual error HTML fragment, got %q", rec3.Body.String())
+	}
+}
+
+func TestServer_PreviewPartials(t *testing.T) {
+	server, store := setupTestServer(t)
+	static := filepath.Join(t.TempDir(), "traefik.yml")
+	if err := os.WriteFile(static, []byte("entryPoints:\n  web:\n    address: ':80'\nx: <b>\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	server.cfg.TraefikStaticConfigPath = static
+	if _, err := store.Add(models.PortRule{Name: "mc", Port: 25565, Protocol: models.ProtocolTCP, Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	get := func(path string) string {
+		rec := httptest.NewRecorder()
+		server.Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: %d", path, rec.Code)
+		}
+		return rec.Body.String()
+	}
+	if body := get("/partials/traefik-preview"); !strings.Contains(body, "tcp-25565") || strings.Contains(body, "<b>") {
+		t.Errorf("Traefik preview:\n%s", body)
+	}
+	if body := get("/partials/changes"); !strings.Contains(body, "diff-add") || strings.Count(body, "change-file") != 2 {
+		t.Errorf("changes:\n%s", body)
+	}
+	if err := os.Remove(static); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/partials/traefik-preview", "/partials/changes"} {
+		if body := get(path); !strings.Contains(body, "form-error-box") {
+			t.Errorf("%s hides the missing file:\n%s", path, body)
+		}
 	}
 }
