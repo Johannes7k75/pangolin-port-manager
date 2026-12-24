@@ -70,6 +70,35 @@ func TestServer_AddFormLinkSavesNothing(t *testing.T) {
 	}
 }
 
+func TestServer_UnknownPaths(t *testing.T) {
+	server, _ := setupTestServer(t)
+	const browser = "text/html,application/xhtml+xml,*/*;q=0.8"
+	for _, tc := range []struct {
+		path, accept string
+		want         int
+	}{
+		{"/port", browser, http.StatusFound},
+		{"/ports/add/x", browser, http.StatusFound},
+		{"/", browser, http.StatusOK},
+		{"/ports/add", browser, http.StatusOK},
+		{"/port", "*/*", http.StatusNotFound},
+		{"/favicon.ico", "image/avif,*/*", http.StatusNotFound},
+		{"/api/unknown", browser, http.StatusNotFound},
+		{"/static/unknown.js", browser, http.StatusNotFound},
+	} {
+		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		req.Header.Set("Accept", tc.accept)
+		rec := httptest.NewRecorder()
+		server.Routes().ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Errorf("GET %s (Accept: %s): expected %d, got %d", tc.path, tc.accept, tc.want, rec.Code)
+		}
+		if rec.Code == http.StatusFound && rec.Header().Get("Location") != "/" {
+			t.Errorf("GET %s: redirected to %q", tc.path, rec.Header().Get("Location"))
+		}
+	}
+}
+
 func TestServer_DashboardAddEditToggleDelete(t *testing.T) {
 	server, store := setupTestServer(t)
 
