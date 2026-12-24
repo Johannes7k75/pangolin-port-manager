@@ -76,6 +76,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /{$}", s.handleDashboard)
 	// The same page; its script opens the add form.
 	mux.HandleFunc("GET /ports/add", s.handleDashboard)
+	mux.HandleFunc("GET /", handleUnknownPath)
 
 	// HTMX Partial Endpoints
 	mux.HandleFunc("GET /partials/status-banner", s.handleStatusBannerPartial)
@@ -175,6 +176,16 @@ func parsePortRuleFromRequest(r *http.Request) (models.PortRule, error) {
 		PangolinResourceID: strings.TrimSpace(r.FormValue("pangolin_resource_id")),
 	}
 	return rule, nil
+}
+
+// handleUnknownPath sends people who mistype an address to the dashboard.
+// API clients and missing files still get a 404.
+func handleUnknownPath(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/api/") || !strings.Contains(r.Header.Get("Accept"), "text/html") {
+		http.NotFound(w, r)
+		return
+	}
+	http.Redirect(w, r, "/", http.StatusFound)
 }
 
 func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
