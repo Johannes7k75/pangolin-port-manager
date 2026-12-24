@@ -203,6 +203,23 @@ Run end-to-end browser tests via Playwright:
 python3 -m unittest tests/playwright_e2e.py
 ```
 
+### Example Stack
+
+`compose.example.yml` runs Port Manager with Pangolin, Gerbil, and Traefik. It reads its configuration from `./config`, and `config.example` is the template for that directory:
+
+```bash
+cp -r config.example config
+```
+
+Before starting it, replace `example.com` in the copied files and `ports.yourdomain.com` in `compose.example.yml`, and set `server.secret` in `config/config.yml` to a random value, for example from `openssl rand -hex 32`. Git ignores `config/`, so your settings stay out of the repository.
+
+```bash
+docker compose -f compose.example.yml up -d
+docker compose -f compose.example.yml logs pangolin
+```
+
+The Pangolin log shows the setup token for the first admin account. Other people can only sign up with an invitation.
+
 ### Building Locally
 
 Build the Go binary:
