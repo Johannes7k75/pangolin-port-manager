@@ -57,6 +57,19 @@ func TestServer_Healthz(t *testing.T) {
 	}
 }
 
+func TestServer_AddFormLinkSavesNothing(t *testing.T) {
+	server, store := setupTestServer(t)
+	rec := httptest.NewRecorder()
+	server.Routes().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/ports/add?name=mc&port=25565&protocol=tcp", nil))
+
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `id="add-port-form"`) {
+		t.Errorf("Expected the dashboard, got %d", rec.Code)
+	}
+	if n := len(store.List()); n != 0 {
+		t.Errorf("Expected no saved ports, got %d", n)
+	}
+}
+
 func TestServer_DashboardAddEditToggleDelete(t *testing.T) {
 	server, store := setupTestServer(t)
 

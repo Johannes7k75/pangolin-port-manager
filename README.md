@@ -158,11 +158,25 @@ To verify loaded listeners after Apply, set `TRAEFIK_API_URL` to the reachable T
 
 ---
 
+## Links That Fill In the Form
+
+Other tools can link to the add form with its fields filled in:
+
+```text
+http://<port-manager>/ports/add?name=Minecraft&port=25565&protocol=tcp&resource=mc-survival
+```
+
+All parameters are optional; `protocol` is `tcp` (default) or `udp`. The address changes to `/` once the form is open. The link never saves or applies anything; you still click **Create** and **Apply**.
+[pangolin-route](https://github.com/Johannes7k75/pangolin-route) prints such a link after `add --tcp` and `add --udp`.
+
+---
+
 ## REST API Reference
 
 | Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/` | Web UI Dashboard |
+| `GET` | `/ports/add` | Dashboard with the add form open, filled in from the URL parameters |
 | `GET` | `/healthz` | Health check endpoint (`200 OK`) |
 | `GET` | `/api/ports` | List all configured port rules as JSON |
 | `POST` | `/api/ports` | Create a new port rule (`{ "name": "Minecraft", "port": 25565, "protocol": "tcp", "enabled": true }`) |

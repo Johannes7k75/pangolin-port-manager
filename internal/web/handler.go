@@ -74,6 +74,8 @@ func (s *Server) Routes() http.Handler {
 
 	// Web UI Dashboard
 	mux.HandleFunc("GET /{$}", s.handleDashboard)
+	// The same page; its script opens the add form.
+	mux.HandleFunc("GET /ports/add", s.handleDashboard)
 
 	// HTMX Partial Endpoints
 	mux.HandleFunc("GET /partials/status-banner", s.handleStatusBannerPartial)

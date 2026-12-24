@@ -286,6 +286,25 @@
       }, 20);
     }
 
+    // /ports/add opens the add form. Parameters fill it in, e.g. ?name=Minecraft&port=25565&protocol=tcp&resource=mc.
+    // Saving and applying always need a click.
+    function openFormFromURL() {
+      if (location.pathname !== '/ports/add') return;
+      var params = new URLSearchParams(location.search);
+      // A reload or a bookmark must not open the form again.
+      history.replaceState(null, '', '/');
+
+      var port = params.get('port') || '';
+      var protocol = (params.get('protocol') || '').toLowerCase();
+      document.getElementById('add-name').value = (params.get('name') || '').slice(0, 100);
+      document.getElementById('add-port').value = /^[0-9]{1,5}$/.test(port) && port >= 1 && port <= 65535 ? port : '';
+      document.getElementById('add-protocol').value = protocol === 'udp' ? 'udp' : 'tcp';
+      document.getElementById('add-resource').value = (params.get('resource') || '').slice(0, 100);
+      openAddModal();
+    }
+
+    document.addEventListener('DOMContentLoaded', openFormFromURL);
+
     function openEditModal(btn) {
       document.getElementById('edit-form-error').innerHTML = '';
       var id = btn.getAttribute('data-id');
