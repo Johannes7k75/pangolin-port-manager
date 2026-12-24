@@ -7,6 +7,12 @@
 
 A lightweight companion service for [Pangolin](https://github.com/fosrl/pangolin) stacks that dynamically manages raw TCP and UDP port exposure on Gerbil exit nodes and provisions matching Traefik entrypoints with zero manual Compose edits.
 
+![Dashboard with port mappings and a button that applies the pending changes](docs/images/dashboard.png)
+
+| Add a port | Preview the generated Compose file |
+|---|---|
+| ![Form for a new port mapping](docs/images/add-port.png) | ![Preview of docker-compose.ports.yml](docs/images/compose-preview.png) |
+
 ---
 
 ## Overview
