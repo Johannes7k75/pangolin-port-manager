@@ -23,9 +23,19 @@
           id="btn-compose-preview"
           hx-get="/partials/yaml-preview"
           hx-target="#yaml-modal-content"
-          onclick="openModal('yaml-modal')"
+          onclick="openPreview('yaml-modal', 'Compose override')"
           class="btn btn-secondary">
           Compose YAML
+        </button>
+
+        <button
+          type="button"
+          id="btn-traefik-preview"
+          hx-get="/partials/traefik-preview"
+          hx-target="#yaml-modal-content"
+          onclick="openPreview('yaml-modal', 'Traefik static configuration')"
+          class="btn btn-secondary">
+          Traefik YAML
         </button>
 
         <button
@@ -205,10 +215,10 @@
   </div>
 
   <!-- YAML Preview Modal -->
-  <div id="yaml-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <div id="yaml-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="yaml-modal-title">
     <div class="modal-card modal-card-lg">
       <div class="modal-header">
-        <h3 class="modal-title">docker-compose.ports.yml</h3>
+        <h3 id="yaml-modal-title" class="modal-title">Compose override</h3>
         <button type="button" class="modal-close" onclick="closeModal('yaml-modal')" aria-label="Close">&times;</button>
       </div>
 
@@ -218,6 +228,33 @@
 
       <div class="modal-footer">
         <button type="button" onclick="closeModal('yaml-modal')" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Changes Modal: shown before Apply -->
+  <div id="changes-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="changes-modal-title">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="changes-modal-title" class="modal-title">Review changes</h3>
+        <button type="button" class="modal-close" onclick="closeModal('changes-modal')" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="changes-modal-content" class="modal-body modal-body-scroll">
+        <div>Loading...</div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('changes-modal')" class="btn btn-secondary">Cancel</button>
+        <button
+          type="button"
+          id="confirm-apply-btn"
+          hx-post="/api/apply"
+          hx-target="#status-banner"
+          onclick="closeModal('changes-modal')"
+          class="btn btn-warning">
+          Apply now
+        </button>
       </div>
     </div>
   </div>
@@ -272,6 +309,13 @@
 
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
+    }
+
+    // Clears the content of the last preview; the button that calls this loads the new one.
+    function openPreview(id, title) {
+      document.getElementById(id + '-content').textContent = 'Loading...';
+      if (title) document.getElementById(id + '-title').textContent = title;
+      openModal(id);
     }
 
     function closeModal(id) {
