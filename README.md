@@ -87,6 +87,15 @@ The dashboard has no login of its own, and it shows the complete Traefik configu
 
 Access the dashboard at `https://ports.yourdomain.com` (or `http://localhost:8080` locally).
 
+### Image Tags
+
+| Tag | Content |
+|---|---|
+| `latest` | Newest release, recommended |
+| `0.2.1`, `0.2`, `0` | A release, or the newest one of that line |
+| `main` | Newest commit on `main`, may be unfinished |
+| `dd2f2b2` | One commit on `main`, by its short hash |
+
 ---
 
 ## Volume Configuration
